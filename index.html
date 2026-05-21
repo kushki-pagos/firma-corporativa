@@ -6,7 +6,7 @@
 <title>Generador de Firma Kushki</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"IBM Plex Sans",Arial,sans-serif;background:#f4f6f9;min-height:100vh}
+  body{font-family:"IBM Plex Sans",Arial,sans-serif;background:#f4f6f9;min-height:100vh;overflow-x:hidden}
   header{background:#023365;padding:18px 28px}
   .header-inner{max-width:1380px;margin:0 auto;width:100%;display:flex;align-items:center;gap:16px}
   header img{height:36px;width:auto}
@@ -15,7 +15,7 @@
   .lang-btn{padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:transparent;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;cursor:pointer;font-family:"IBM Plex Sans",Arial,sans-serif;transition:all .15s}
   .lang-btn.active{background:white;color:#023365;border-color:white}
   .container{max-width:1470px;margin:0 auto;padding:32px 28px}
-  .layout{display:grid;grid-template-columns:320px 1fr 380px;gap:20px;align-items:stretch}
+  .layout{display:grid;grid-template-columns:2.2fr 4fr 2.6fr;gap:20px;align-items:stretch}
   .card{background:white;border-radius:12px;padding:18px 22px 14px;box-shadow:0 1px 4px rgba(0,0,0,.07);display:flex;flex-direction:column;height:450px;box-sizing:border-box}
   .step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#023365;color:white;font-size:11px;font-weight:600;margin-right:8px;flex-shrink:0}
   .card h2{display:flex;align-items:center;font-size:15px;font-weight:600;color:#023365;margin-bottom:18px}
@@ -47,7 +47,7 @@
   .tab{padding:6px 13px;border-radius:20px;border:1px solid #dce1e7;font-size:12px;cursor:pointer;background:white;color:#677784;transition:all .15s;font-family:"IBM Plex Sans",Arial,sans-serif}
   .tab.active{background:#023365;color:white;border-color:#023365}
   .preview-label{font-size:11px;font-weight:600;color:#677784;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
-  .sig-wrapper{background:white;border:1px solid #e8edf2;border-radius:8px;padding:20px;overflow-x:auto}
+  .sig-wrapper{background:white;border:1px solid #e8edf2;border-radius:8px;padding:20px;overflow:hidden}
   .copy-btn{width:100%;margin-top:14px;padding:12px;background:#023365;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:"IBM Plex Sans",Arial,sans-serif;transition:background .15s}
   .copy-btn:hover{background:#034a8a}
   .copy-btn.ok{background:#1a7a4a}
@@ -55,7 +55,43 @@
   .steps p{font-size:12px;color:#677784;line-height:1.9}
   .steps strong{color:#023365}
   .vtag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:10px;background:#e8f0fb;color:#034a8a;font-weight:600;margin-bottom:14px}
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  @media(max-width:1100px) and (min-width:801px){
+    .layout{grid-template-columns:1fr 1fr;gap:16px}
+    .layout>.card:nth-child(3){grid-column:1 / span 2}
+    .card{height:auto;min-height:unset}
+  }
+  @media(max-width:800px){
+    .layout{grid-template-columns:1fr;gap:16px}
+    .card{height:auto;min-height:unset}
+  }
+  @media(max-width:768px){
+    html,body{width:100%;max-width:100%;overflow-x:hidden}
+    header{width:100%;padding:14px 16px;box-sizing:border-box}
+    .header-inner{
+      width:100%;max-width:100%;
+      display:grid;
+      grid-template-columns:auto 1fr auto;
+      grid-template-rows:auto auto;
+      row-gap:0;
+      align-items:start;
+      overflow:hidden;
+    }
+    header img{height:30px;grid-column:1;grid-row:1;align-self:start}
+    header span{
+      grid-column:1 / span 2;grid-row:2;
+      border-left:none;padding-left:0;
+      margin-top:10px;font-size:12px;opacity:.75;
+    }
+    .lang-switch{grid-column:3;grid-row:1 / span 2;margin-left:0;align-self:center}
+    .container{padding:16px 16px;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+    .layout{grid-template-columns:1fr;gap:14px;width:100%;max-width:100%}
+    .card{height:auto;min-height:unset;width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden}
+    .card-header{flex-wrap:wrap;gap:8px}
+    .version-selector{flex-wrap:wrap}
+    .sig-wrapper{overflow:hidden;max-width:100%;padding:12px}
+    #preview{zoom:0.65}
+    .tab-group{flex-wrap:wrap}
+  }
 </style>
 </head>
 <body>
@@ -312,6 +348,19 @@ async function copySig(){
     await navigator.clipboard.write([new ClipboardItem({'text/html':blob})]);
     btn.textContent=t.copiedBtn;btn.classList.add('ok');
     setTimeout(()=>{btn.textContent=t.copyBtn;btn.classList.remove('ok');},3000);
+    // Registrar en Google Sheets
+    const payload={
+      nombre: document.getElementById('nombre').value.trim(),
+      cargo:   document.getElementById('cargo').value.trim(),
+      correo:  document.getElementById('correo').value.trim(),
+      telefono:document.getElementById('telefono').value.trim(),
+      layout:  layout==='v'?'Vertical':'Horizontal',
+      idioma:  lang==='es'?'ES':'EN'
+    };
+    fetch('https://script.google.com/macros/s/AKfycbzANjvj9PU93sEqNBi1XvWk-XCOkAC-crRcSDClcn36ZvnHZhYRzBi0_3Sn1RK0ayP8/exec',{
+      method:'POST',
+      body:JSON.stringify(payload)
+    }).catch(()=>{});
   }catch(ex){btn.textContent=t.errorBtn;setTimeout(()=>{btn.textContent=t.copyBtn;},2000);}
 }
 
